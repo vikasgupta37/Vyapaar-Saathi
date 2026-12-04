@@ -1,0 +1,14 @@
+.git
+.vercel
+.venv
+.data
+.ruff_cache
+artifacts
+**/__pycache__
+**/.env
+**/.env.local
+**/node_modules
+**/dist
+**/*.sqlite*
+*.log
+infrastructure/cloud.env.yaml

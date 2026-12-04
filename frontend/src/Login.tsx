@@ -3,7 +3,7 @@ import { ArrowRight, AudioLines, Check, Eye, EyeOff, Headphones, Languages, Shie
 import "./login.css";
 
 export type Session = { token: string; role: "clerk" | "manager" };
-export type Config = { local: boolean; firebaseKey: string; voice: boolean };
+export type Config = { local: boolean; firebaseKey: string; voice: boolean; setupRequired?: boolean };
 const storageKey = "saathi.access";
 
 function VoiceArt() {
@@ -101,7 +101,7 @@ export function Login({children}:{children:(config:Config, session:Session, sign
 
   async function submit(e:FormEvent){
     e.preventDefault();
-    if(!config || busy || loading)return;
+    if(!config || config.setupRequired || busy || loading)return;
     setBusy(true);setError("");
     try{
       let token:string;
@@ -149,8 +149,9 @@ export function Login({children}:{children:(config:Config, session:Session, sign
           <label>{copy("Email address","ईमेल पता")}<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)} /></label>
           <label htmlFor="signin-password">{copy("Password","पासवर्ड")}</label><div className="password-box"><input id="signin-password" type={visible?"text":"password"} autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/><button type="button" aria-label={visible?"Hide password":"Show password"} onClick={()=>setVisible(!visible)}>{visible?<EyeOff size={17}/>:<Eye size={17}/>}</button></div>
         </>}
+        {config?.setupRequired&&<div role="status" className="signin-error">{copy("Workspace sign-in is awaiting Google Cloud configuration.","वर्कस्पेस साइन इन के लिए Google Cloud सेटअप शेष है।")}</div>}
         {error&&<div role="alert" className="signin-error">{error}</div>}
-        {!loading && (config?<button className="signin-submit" disabled={busy}>{busy?copy("Signing in…","साइन इन हो रहा है…"):copy("Sign in","साइन इन करें")}<ArrowRight size={18}/></button>:<button type="button" className="signin-submit" onClick={()=>setAttempt(i=>i+1)}>Retry</button>)}
+        {!loading && (config?<button className="signin-submit" disabled={busy||config.setupRequired}>{busy?copy("Signing in…","साइन इन हो रहा है…"):copy("Sign in","साइन इन करें")}<ArrowRight size={18}/></button>:<button type="button" className="signin-submit" onClick={()=>setAttempt(i=>i+1)}>Retry</button>)}
       </form>
     </section>
   </main>;

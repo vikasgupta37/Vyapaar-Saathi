@@ -1,4 +1,5 @@
 node_modules/
+.vercel/
 dist/
 .venv/
 __pycache__/
@@ -13,3 +14,6 @@ __pycache__/
 artifacts/
 infrastructure/cloud.env.yaml
 
+
+.vercel
+.env*

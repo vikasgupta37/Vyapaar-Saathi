@@ -1,0 +1,10 @@
+# Vercel's dependency resolver requires a flat list at the project root.
+fastapi==0.141.1
+uvicorn==0.52.1
+pydantic==2.13.4
+websockets==15.0.1
+tzdata==2026.3
+httpx==0.28.1
+google-genai==1.63.0
+firebase-admin==7.1.0
+google-cloud-firestore==2.23.0
