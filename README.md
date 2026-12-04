@@ -4,6 +4,46 @@
 
 A clerk can create a retailer order by voice, typed command or form. The same backend resolves the catalog, checks available stock and credit, routes exceptions to a manager, records explicit confirmation and reserves stock. The default local workspace uses fictional records and persists them in SQLite. Real audio requires a configured Vertex AI project.
 
+## Order workflow
+
+In the Sharma Stores demo, the clerk corrects ten cartons to six. The backend prices the revised order at ₹3,420 and routes it to a manager because it takes the retailer over its credit limit.
+
+```mermaid
+flowchart TD
+    Entry["Clerk speaks, types or edits an order"] --> Draft["Resolve retailer, products, units and delivery"]
+    Draft --> Stock{"Enough available stock?"}
+    Stock -->|No| Edit["Clerk revises the draft"]
+    Edit --> Draft
+    Stock -->|Yes| Credit{"Over the credit limit?"}
+    Credit -->|Yes| Manager{"Manager approves this revision?"}
+    Manager -->|Rejected| Edit
+    Manager -->|Approved| Review["Read back or display the final order"]
+    Credit -->|No| Review
+    Review -->|Correction| Edit
+    Review -->|Clerk confirms| Commit["Recheck stock, credit and approval inside the transaction"]
+    Commit -->|Checks pass| Save["Save order, reserve stock and record credit commitment"]
+    Commit -->|Terms changed| Draft
+    Save --> Receipt["Show the order ID and speak it in a voice session"]
+```
+
+## System architecture
+
+```mermaid
+flowchart TD
+    Clerk["Clerk order desk · React"] <-->|"Microphone audio and spoken replies over WebSocket"| Voice
+    Clerk -->|"Text commands and form edits over REST"| API
+    Manager["Manager screen · React"] -->|"Approve, reject or cancel over REST"| API
+    subgraph Server["Python backend · FastAPI"]
+        Voice["Voice session controller"] -->|"Validated tool calls"| Rules
+        API["Authenticated REST endpoints"] --> Rules["Order workflow and business rules"]
+    end
+    Voice <-->|"Native audio and tool calls"| Gemini["Gemini Live on Vertex AI"]
+    Rules -->|"Local transaction"| SQLite[("SQLite")]
+    Rules -->|"Cloud transaction"| Firestore[("Firestore")]
+```
+
+The backend checks the signed-in user's role on protected actions. A retry after a lost response returns the saved order ID and preserves the original reservation. [State transitions, authentication and tool contracts](docs/architecture.md)
+
 ## Run locally on Windows
 
 From the repository root in PowerShell, with Python 3.13 or 3.14 and Node 22.12+:
