@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.local
+*.sqlite*
+.data/
+*.log
+.pytest_cache/
+.ruff_cache/
+artifacts/
+infrastructure/cloud.env.yaml
+
